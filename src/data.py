@@ -10,5 +10,7 @@ def load_data(path):
         data = json.load(file)
 
     # We return a list 
-    return [specific_listing for listing in data.values() for specific_listing in listing]
+    return [product for listing in data.values() for product in listing]
+
+print(load_data)
 
