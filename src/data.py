@@ -9,8 +9,7 @@ def load_data(path):
         # Dictionary of wheer we have {TVcode : [listing1, listing2, ...]}
         data = json.load(file)
 
-    # We return a list 
+    # We return a list with all products
     return [product for listing in data.values() for product in listing]
 
-print(load_data)
 

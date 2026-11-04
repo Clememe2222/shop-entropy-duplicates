@@ -14,12 +14,29 @@ UNITS = {
 
 # We rewrite every spelling of "unit" after a number in a single from UnitNumber
 def replace_unit(text, unit):
-    options = "|".join(re.escape(typed_unit) for typed_unit in UNITS[unit])
-    # for example: 'pounds|pound|lbs\\.|lbs|lb\\.|lb'
+
+    # e.g. for lbs: 'pounds(?![a-z0-9])|pound(?![a-z0-9])|lbs\.(?!\d)|lbs(?![a-z0-9])|...'
+# longer spellings come first, so "pounds" is tried before "pound"
+    options = "|".join(re.escape(typed_unit)  
+                       + (r"(?![a-z0-9])" if typed_unit[-1].isalpha() else r"(?!\d)") # 
+                       for typed_unit in UNITS[unit])
     
-    # a digit (\d) any number of spaces \s* maybe followed by a dash -? any number of spaces \s* followed by a possible unit and not followed by another character
-    # replaced by the first thing that got matched \g<1> and teh unit
-    return re.sub(rf"(\d)\s*-?\s*({options})(?!([az]))",rf"\g<1>{unit}", text)
+    
+    # Match a number followed by a unit, e.g. 46", 60 Hz, 20.8 lbs., 46-inch:
+    #   (?<![a-z0-9.])     the number must stand on its own: not preceded by a letter,
+    #                      digit or dot, so we never match inside a code like kdl55w900a
+    #   (\d+(?:\.\d+)?)    the whole number, with an optional decimal part (46, 45.9)
+    #                      -> captured as group 1
+    #   \s*-?\s*           optional spaces, an optional dash, optional spaces
+    #   (?:{options})      one of the spellings of this unit; each spelling ending in a
+    #                      letter may not be followed by a letter or digit (so "lb" does
+    #                      not match in "lb45rqd"), a symbol like " may not be followed
+    #                      by a digit
+    # Replaced by the number (\g<1>), the standard unit name, and a space, so a unit
+    # glued to the next word is split off: 31.5"Diagonal -> 31.5inch diagonal
+    return re.sub(rf"(?<![a-z0-9.])(\d+(?:\.\d+)?)\s*-?\s*(?:{options})",
+                  rf"\g<1>{unit} ", 
+                  text)
 
 def normalise(text): 
     # Lowercase everything
@@ -45,7 +62,7 @@ def is_code(word):
     return len(word) >= min_code_size and re.search(r"[a-zA-Z]", word) is not None and re.search(r"\d", word) is not None
 
 # tokenize the text, this is done very much not optimally  a lot o space to improve speed
-def tokenize(text, prefixes = True):
+def tokenize_text(text, prefixes = True):
 
     min_prefix_size = 6
 
@@ -56,8 +73,11 @@ def tokenize(text, prefixes = True):
 
     # 2. Remove fluff from begginig and end of each word
     words = [re.sub(r"^\W+|\W+$", "", word) for word in words]
+
+    # 3. glue codes together: lc-80le650u -> lc80le650u (only words with a digit)
+    words = [re.sub(r"[-/]", "", word) if re.search(r"\d", word) else word for word in words]
      
-    # 3. Remove empty words
+    # 4. Remove empty words
     words = [word for word in words if word]
 
     # unordered set 
@@ -71,7 +91,21 @@ def tokenize(text, prefixes = True):
 
     return tokens
 
-print(tokenize("32SL410UABCD"))
+def tokenize_product(product, featuresMap = False):
+    
+    tokens = tokenize_text(product["title"])
+
+    if featuresMap == True:
+        for value in product["featuresMap"].values():
+            tokens |= tokenize_text(str(value))  
+
+    return tokens
+
+def tokenize_products(products, featuresMap = False):
+    
+    return [tokenize_product(product, featuresMap) for product in products ]
+
+
 
 
 
