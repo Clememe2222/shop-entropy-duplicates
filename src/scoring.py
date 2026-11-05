@@ -1,24 +1,44 @@
 import math
 from src.tokens import tokenize_products
 
+
+########################################################################
+#STATS
+########################################################################
+
+# We will need a summary of all the products for all the functions
+def get_stats(products):
+    product_tokens = tokenize_products(products)
+
+    token_freq = {}
+
+    token_freq_shop = {}
+
+    for product, tokens in zip(products, product_tokens):
+        shop = product["shop"]
+
+        for t in tokens:
+            token_freq[t] = token_freq.get(t,0) + 1
+            
+            token_freq_shop[(t, shop)] = token_freq_shop.get((t,shop),0) +1
+
+    return({"n": len(products), "token_freq": token_freq, "token_freq_shop": token_freq_shop})
+
+
+
 ########################################################################
 #SURPRISE
 ########################################################################
 
 # The frequency a specifc token across all products
-def token_frequency(t, products):
-    product_tokens = tokenize_products(products)
-    counter = 0
-    for product in product_tokens:
-        if t in product:
-            counter += 1
-    return counter
+def token_frequency(t, stats):
+ 
+    return stats["token_freq"][t]
 
 # the surprise of seeing token t in the data
-def surprise(t, products):
-    product_tokens = tokenize_products(products)
+def surprise(t, stats):
 
-    return -math.log2(token_frequency(t, products)/ len(product_tokens))
+    return -math.log2(stats["token_freq"][t]/ stats["n"])
 
 
 ########################################################################
@@ -26,34 +46,29 @@ def surprise(t, products):
 ########################################################################
 
 # frequency of token t in shop s
-def token_frequency_shop(t, s, products):
-
-    product_tokens = tokenize_products(products)
-
-    counter = 0
-    for i in range(0, len(product_tokens)):
-        if t in product_tokens[i] and products[i]["shop"] == s:
-            counter += 1
-    return counter
+def token_frequency_shop(t, s, stats):
+    return stats["token_freq_shop"][(t,s)]
 
 # porportion of token t in shop s   
-def token_prop(t, s, products):
+def token_prop(t, s, stats):
     #shops = {shop for shop in products["shop"]}
-    return token_frequency_shop(t,s, products)/token_frequency(t, products)
+    return stats["token_freq_shop"][(t,s)]/stats["token_freq"][t]
 
 # entropy
-# VEEEEERY SLOW NEED TO IMPROVE IT
-def entropy(t, products):
+def entropy(t, stats):
 
-    entropy = 0
-    print(len(products))
-    for i in range(0, len(products)):
-        shop = products[i]["shop"]
-        p = token_prop(t, shop, products)
-        if p != 0:
-            entropy += p*math.log2(p)
+    sum = 0
 
-    return entropy
+    for key in stats["token_freq_shop"]:
+
+        # only if it is teh token we asked for
+        if key[0] == t:
+            p = token_prop(t, key[1], stats)
+            if p != 0:
+                sum += p*math.log2(p)
+
+    #entropy
+    return -sum
 
 ########################################################################
 #SCORE

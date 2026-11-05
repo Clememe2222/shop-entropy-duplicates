@@ -12,9 +12,13 @@ products = load_data(PATH)
 
 shop = products[0]["shop"]
 
-x = score("and", products)
+stats = get_stats(products)
+
+x = token_frequency("and", stats)
+x = entropy("the", stats)
+
 print(x)
-print(shop)
+#print(shop)
 #print(products[0].keys())
 #print(products[0]["title"])
 
