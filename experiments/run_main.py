@@ -1,5 +1,7 @@
 from src.data import load_data
 from  src.tokens import tokenize_products, tokenize_product
+from src.scoring import *
+
 
 
 
@@ -8,13 +10,16 @@ PATH = "/Users/clementeconcha/Erasmus Rotterdam/Text Mining and Recommender Syst
 
 products = load_data(PATH)
 
+shop = products[0]["shop"]
 
-
+x = score("and", products)
+print(x)
+print(shop)
 #print(products[0].keys())
 #print(products[0]["title"])
 
-tokenized_products = tokenize_products(products)
-print(tokenized_products[0])
+product_tokens = tokenize_products(products)
+#print(product_tokens[0])
 
 """
 PIPELINE:
