@@ -12,7 +12,7 @@ UNITS = {
     "year": ["years", "year", "yrs", "yr"],
 }
 
-# We rewrite every spelling of "unit" after a number in a single from UnitNumber
+# We rewrite every spelling of "unit" after a number in a single form UnitNumber
 def replace_unit(text, unit):
 
     # e.g. for lbs: 'pounds(?![a-z0-9])|pound(?![a-z0-9])|lbs\.(?!\d)|lbs(?![a-z0-9])|...'
@@ -106,6 +106,8 @@ def tokenize_products(products, featuresMap = False):
     return [tokenize_product(product, featuresMap) for product in products ]
 
 
+def get_all_tokens(tokenized_products):
 
+    return {token for i in tokenized_products for token in i}
 
 
