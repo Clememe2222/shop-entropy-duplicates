@@ -74,5 +74,8 @@ def entropy(t, stats):
 #SCORE
 ########################################################################
 
-def score(t, products):
-    return surprise(t, products) * min(entropy(t, products), 1)
+def score(t, stats):
+    return surprise(t, stats) * min(entropy(t, stats), 1)
+
+def scores(tokens, stats):
+    return {score(t,stats) for t in tokens}

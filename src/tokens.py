@@ -110,4 +110,9 @@ def get_all_tokens(tokenized_products):
 
     return {token for i in tokenized_products for token in i}
 
-
+def product_kernel(tokens, scores, score_cutoff=3.0, min_kernel_len=2):
+    kernel = {t for t in tokens if scores[t] > score_cutoff}
+    if len(kernel) < min_kernel_len:                                   
+        ranked = sorted((t for t in tokens if scores[t] != 0), key=lambda t: -scores[t])
+        kernel |= set(ranked[:min_kernel_len])
+    return kernel
