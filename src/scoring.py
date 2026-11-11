@@ -22,7 +22,8 @@ def get_stats(products):
             
             token_freq_shop[(t, shop)] = token_freq_shop.get((t,shop),0) +1
 
-    return({"n": len(products), "token_freq": token_freq, "token_freq_shop": token_freq_shop})
+    return({"n": len(products), "token_freq": token_freq, 
+            "token_freq_shop": token_freq_shop, "tokenized_products": product_tokens})
 
 
 
@@ -78,4 +79,4 @@ def score(t, stats):
     return surprise(t, stats) * min(entropy(t, stats), 1)
 
 def scores(tokens, stats):
-    return {score(t,stats) for t in tokens}
+    return {t:score(t,stats) for t in tokens}
