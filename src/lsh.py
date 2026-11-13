@@ -3,7 +3,7 @@
 # bands has to be a divisor of 240
 # M is a dic of Product : signature
 
-def LSH(prod_signatures, tokenized_products, band_size = 2, threshold = 0.6):
+def LSH(prod_signatures, tokenized_products, band_size = 2, threshold = 0.9):
     
     buckets = {}
 
@@ -34,23 +34,10 @@ def LSH(prod_signatures, tokenized_products, band_size = 2, threshold = 0.6):
 
                 # m choose 2
                 for i in range(0, len(prods)):
-                    for j in range(0,len(prods)):
-                        candidates.add(([prods[i]], prods[j]) )
+                    for j in range(i + 1,len(prods)):
+                        candidates.add((prods[i], prods[j]) )
 
-    duplicates = []
-
-    for candidate in candidates:
-        candidate = list(candidate)
-        tokens_p1 = tokenized_products[candidate[0]]
-        tokens_p2 = tokenized_products[candidate[1]]
-
-        union = set().union(t for t in tokens_p1)
-        intersec = set().intersection(t for t in tokens_p2)
-        score = len(intersec)/len(union)
-        if score > threshold:
-            duplicates.append(list(candidate))
-
-    return duplicates
+    return candidates
 
         
 

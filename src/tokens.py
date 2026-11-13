@@ -50,14 +50,12 @@ def normalise(text):
 
 
 # We check if a word is the special code word
-def is_code(word):
+def is_code(word, min_code_size = 6):
 
     # protect against stuff like 54.6inch
     units = "|".join(UNITS)
     if re.fullmatch(rf"\d+(\.\d+)?({units})", word):
         return False
-
-    min_code_size = 6
 
     return len(word) >= min_code_size and re.search(r"[a-zA-Z]", word) is not None and re.search(r"\d", word) is not None
 
@@ -67,6 +65,9 @@ def tokenize_text(text, prefixes = True):
     min_prefix_size = 6
 
     text = normalise(text)
+
+    # 0. brackets separate words: class(64.5inch -> class 64.5inch
+    text = re.sub(r"[()\[\]]", " ", text)
 
     # 1. split into proto-tokens
     words = text.split()
@@ -110,9 +111,91 @@ def get_all_tokens(tokenized_products):
 
     return {token for i in tokenized_products for token in i}
 
-def product_kernel(tokens, scores, score_cutoff=3.0, min_kernel_len=2):
+def kernel_tokens(tokens, scores, score_cutoff=3.0, min_kernel_len=2):
     kernel = {t for t in tokens if scores[t] > score_cutoff}
     if len(kernel) < min_kernel_len:                                   
         ranked = sorted((t for t in tokens if scores[t] != 0), key=lambda t: -scores[t])
         kernel |= set(ranked[:min_kernel_len])
     return kernel
+
+
+########################################################################
+# TOKENS FOR THE DECISION STEP
+########################################################################
+
+# 18-3/8 or 18 3/8 -> groups (18, 3, 8)
+FRACTION = re.compile(r"(\d+)[\s-](\d+)/(\d+)")
+
+# a number that stands on its own: not glued to a letter, digit or dot before it
+NUMBER = re.compile(r"(?<![a-z0-9.])(\d+(?:\.\d+)?)")
+
+# every number in a featuresMap value, without its unit, rounded to 1 decimal
+#   '18-3/8 inches' -> {'#18.4'}     '29.8 lbs.' -> {'#29.8'}     '1,920 x 1,080' -> {'#1920', '#1080'}
+# the '#' keeps them apart from title words
+def featuresMap_numbers(value):
+    text = str(value).lower().replace(",", "")
+
+    # Convert mixed fractions (e.g., 18-3/8 -> 18.375)
+    text = FRACTION.sub(
+        lambda m: str(int(m.group(1)) + int(m.group(2)) / max(int(m.group(3)), 1)), 
+        text
+    )
+
+    numbers = set()
+    for text_number in NUMBER.findall(text):
+        # Add 1e-9 to fix Python's binary rounding quirk
+        x = round(float(text_number) + 1e-9, 1) 
+        
+        # Format the number: drop the .0 if it's a whole number
+        formatted_value = str(int(x)) if x == int(x) else str(x)
+        
+        # Add to the set with a hashtag prefix
+        numbers.add(f"#{formatted_value}")
+        
+    return numbers
+
+# for every product: (its model codes, its other tokens)
+def decision_tokens(products):
+
+    # 1. Tokenize all product titles (no prefixes)
+    title_tokens = [tokenize_text(product["title"], prefixes=False) for product in products]
+
+    # 2. Count the total number of shops
+    unique_shops = {product["shop"] for product in products}
+    total_shop_count = len(unique_shops)
+
+    # 3. Find all tokens that *look* like codes (length >= 4)
+    # (for example 1080p is not a code, but it looks like one)
+    code_like_tokens = [
+        {token for token in tokens if is_code(token, min_code_size=4)}
+        for tokens in title_tokens
+    ]
+
+    # 4. Count in how many products each code-like token appears
+    code_frequencies = {}
+    for tokens in code_like_tokens:
+        for token in tokens:
+            code_frequencies[token] = code_frequencies.get(token, 0) + 1
+
+    # 5. Keep only the real model codes.
+    # Logic: a real model code shouldn't appear in more products than there are
+    # shops (each shop lists a product about once). A code-like token that appears
+    # in hundreds of products across 4 shops (like '1080p') is a generic spec token.
+    model_codes = []
+    for tokens in code_like_tokens:
+        model_codes.append({token for token in tokens if code_frequencies[token] <= total_shop_count})
+
+    # 6. Build the other tokens of each product
+    other_tokens = []
+    for product, tokens, codes in zip(products, title_tokens, model_codes):
+
+        # All title tokens except the model codes (rejected code-like tokens such as 1080p stay)
+        product_tokens = tokens - codes
+
+        # Add the standalone numbers from the product's featuresMap
+        for feature_value in product["featuresMap"].values():
+            product_tokens |= featuresMap_numbers(feature_value)
+
+        other_tokens.append(product_tokens)
+
+    return model_codes, other_tokens
