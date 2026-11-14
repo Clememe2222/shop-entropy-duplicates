@@ -1,91 +1,97 @@
-import math
-from src.tokens import tokenize_products, decision_tokens
+"""Step 2: numbers for tokens, and one number for a pair of listings.
 
+    STATS         get_stats                      counts every score needs
+    SURPRISE      surprise                       rare tokens are surprising
+    ENTROPY       entropy                        tokens spread over the shops have high entropy
+    SCORE         score / scores                 surprise x min(entropy, 1)   -> used by MinHash + LSH
+    PAIR SCORE    token_weights / score_pairs    one score per candidate pair -> used by decide.py
+"""
+import math
+from typing import Optional
+
+from src.aliases import Pair, PairScores, Product, Stats, Tokens, TokenScores
+from src.tokens import decision_tokens, tokenize_products
 
 ########################################################################
-#STATS
+# STATS
 ########################################################################
 
 # We will need a summary of all the products for all the functions
-def get_stats(products, product_tokens = None):
+# product_tokens: the tokens of every product; the title tokens are used if it is not given
+def get_stats(products: list[Product], product_tokens: Optional[list[Tokens]] = None) -> Stats:
 
     if product_tokens is None:
         product_tokens = tokenize_products(products)
-    
-    token_freq = {}
+
+    # token: in how many products it appears
+    token_freq: dict[str, int] = {}
 
     # token: {shop: count}
-    token_shops = {} 
+    token_shops: dict[str, dict[str, int]] = {}
 
     for product, tokens in zip(products, product_tokens):
         shop = product["shop"]
 
         for t in tokens:
-            token_freq[t] = token_freq.get(t,0) + 1
+            token_freq[t] = token_freq.get(t, 0) + 1
             shops = token_shops.setdefault(t, {})
             shops[shop] = shops.get(shop, 0) + 1
 
-    return({"n": len(products), "token_freq": token_freq, 
-            "token_shops": token_shops, "tokenized_products": product_tokens})
-
+    return {"n": len(products), "token_freq": token_freq,
+            "token_shops": token_shops, "tokenized_products": product_tokens}
 
 
 ########################################################################
-#SURPRISE
+# SURPRISE
 ########################################################################
-
-# The frequency a specifc token across all products
-def token_frequency(t, stats):
- 
-    return stats["token_freq"][t]
 
 # the surprise of seeing token t in the data
-def surprise(t, stats):
+def surprise(t: str, stats: Stats) -> float:
 
-    return -math.log2(stats["token_freq"][t]/ stats["n"])
+    return -math.log2(stats["token_freq"][t] / stats["n"])
 
 
 ########################################################################
-#ENTROPY
+# ENTROPY
 ########################################################################
 
-# frequency of token t in shop s
-def token_frequency_shop(t, s, stats):
-    return stats["token_freq_shop"][(t,s)]
+# how evenly token t is spread over the shops (0 = only one shop has it)
+def entropy(t: str, stats: Stats) -> float:
 
-# porportion of token t in shop s   
-def token_prop(t, s, stats):
-    #shops = {shop for shop in products["shop"]}
-    return stats["token_shops"][t][s]/stats["token_freq"][t]
-
-# entropy
-def entropy(t, stats):
     shops = stats["token_shops"][t]
-
     total = stats["token_freq"][t]
-    h = 0
 
+    h = 0.0
     for shop in shops:
         p = shops[shop] / total
         h -= p * math.log2(p)
+
     return h
 
+
 ########################################################################
-#SCORE
+# SCORE
 ########################################################################
 
-def score(t, stats):
+def score(t: str, stats: Stats) -> float:
+
     return surprise(t, stats) * min(entropy(t, stats), 1)
 
-def scores(tokens, stats):
-    return {t:score(t,stats) for t in tokens}
+
+def scores(tokens: Tokens, stats: Stats) -> TokenScores:
+
+    return {t: score(t, stats) for t in tokens}
+
 
 ########################################################################
-#PAIR SCORE 
+# PAIR SCORE
 ########################################################################
-# surprise/score of every word for the dupe find part
-def token_weights(products, product_tokens = None, entropy=True):
-    
+
+# weight of every token for the dupe find part:
+# the score (surprise x entropy), or the surprise alone if entropy is False
+def token_weights(products: list[Product], product_tokens: Optional[list[Tokens]] = None,
+                  entropy: bool = True) -> TokenScores:
+
     stats = get_stats(products, product_tokens)
 
     weights = {}
@@ -94,14 +100,17 @@ def token_weights(products, product_tokens = None, entropy=True):
             weights[t] = surprise(t, stats)
         else:
             weights[t] = score(t, stats)
+
     return weights
 
 
 # weight of the shared words / weight of all the words
-def weighted_jaccard(a, b, weights):
+def weighted_jaccard(a: Tokens, b: Tokens, weights: TokenScores) -> float:
+
     union = sum(weights[t] for t in a | b)
     if union == 0:
         return 0.0
+
     return sum(weights[t] for t in a & b) / union
 
 
@@ -109,7 +118,8 @@ def weighted_jaccard(a, b, weights):
 #   same shop, or both have model codes but none shared   -> skipped (never a duplicate)
 #   they share a model code                               -> 1 + jaccard  (always beats a pair without one)
 #   otherwise just the jaccard weight                     -> jaccard (between 0 and 1)
-def score_pairs(products, candidates):
+def score_pairs(products: list[Product], candidates: set[Pair]) -> PairScores:
+
     codes, tokens = decision_tokens(products)
     weights = token_weights(products, product_tokens=tokens)
 
@@ -120,11 +130,10 @@ def score_pairs(products, candidates):
         conflicting_codes = codes[a] and codes[b] and not shared_codes
 
         if same_shop or conflicting_codes:
-            continue # we continue instead of setting it to 0 because this pairs will be useless                                  
+            continue  # we continue instead of setting it to 0 because these pairs will be useless
         elif shared_codes:
             pair_scores[(a, b)] = 1 + weighted_jaccard(tokens[a], tokens[b], weights)
         else:
             pair_scores[(a, b)] = weighted_jaccard(tokens[a], tokens[b], weights)
 
     return pair_scores
-
