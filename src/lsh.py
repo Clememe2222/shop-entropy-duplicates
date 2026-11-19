@@ -4,7 +4,7 @@ from src.aliases import Pair, Signature
 
 # prod_signatures: {product: its signature}
 # band_size has to be a divisor of the signature length (240)
-def LSH(prod_signatures: dict[int, Signature], band_size: int = 2) -> set[Pair]:
+def LSH(prod_signatures: dict[int, Signature], band_size: int = 100) -> set[Pair]:
 
     signature_length = len(next(iter(prod_signatures.values())))
 

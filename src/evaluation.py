@@ -1,8 +1,17 @@
-"""Step 5: how good is the answer. The only place where modelID is read."""
+"""Step 5: how good is the answer. The only place where modelID is read.
+
+    true_pairs          the real duplicates
+    pq_pc_f1            precision / recall / F1 of a set of pairs
+    blocking_quality    pair quality, pair completeness, F1* and fraction of comparisons of LSH
+    bootstrap_split     one bootstrap: ~63% training products, the rest test products
+    tune_theta          the threshold with the best F1 on training data
+"""
 import itertools
+import random
 from collections.abc import Iterable
 
-from src.aliases import Pair, Product
+from src.aliases import Match, Pair, Product
+from src.decide import final_decision
 
 
 # all pairs of products with the same model ID
@@ -56,3 +65,57 @@ def pq_pc_f1(predicted: Iterable[Pair], truth: Iterable[Pair]) -> tuple[float, f
         f1_score = 0.0
 
     return pair_quality, pair_completeness, f1_score
+
+
+# How good is the LSH step on its own? Returns
+#   pair quality        duplicates among the candidates / comparisons made
+#   pair completeness   duplicates among the candidates / all true duplicates
+#   F1*                 harmonic mean of the two
+#   fraction            comparisons made / all possible comparisons
+# Every candidate pair counts as one comparison.
+def blocking_quality(candidates: set[Pair], truth: set[Pair],
+                     n_products: int) -> tuple[float, float, float, float]:
+
+    pair_quality, pair_completeness, f1_star = pq_pc_f1(candidates, truth)
+
+    possible_comparisons = n_products * (n_products - 1) / 2
+    fraction = len(candidates) / possible_comparisons 
+
+    return pair_quality, pair_completeness, f1_star, fraction
+
+
+# One bootstrap: draw as many products as there are, with replacement.
+# The distinct products drawn (about 63%) are the training set, the others the test set.
+def bootstrap_split(products: list[Product],
+                    rng: random.Random) -> tuple[list[Product], list[Product]]:
+
+    n = len(products)
+    drawn = {rng.randrange(n) for _ in range(n)}
+
+    train = [products[i] for i in range(n) if i in drawn]
+    test = [products[i] for i in range(n) if i not in drawn]
+
+    return train, test
+
+
+# every threshold we try: 0.10, 0.11, ..., 0.60
+THETAS: list[float] = [round(0.10 + 0.01 * i, 2) for i in range(51)]
+
+
+# The theta with the best F1 on training data.
+# The F1-against-theta curve is jagged on a small sample, so each point is first
+# averaged with its neighbours (window points on each side); picking the raw
+# maximum would fit the noise.
+def tune_theta(matched_pairs: list[Match], known_pairs: set[Pair], truth: set[Pair],
+               window: int = 4) -> float:
+
+    f1 = [pq_pc_f1(final_decision(matched_pairs, theta, known_pairs), truth)[2] for theta in THETAS]
+
+    smooth_f1 = []
+    for i in range(len(f1)):
+        neighbours = [f1[min(max(j, 0), len(f1) - 1)] for j in range(i - window, i + window + 1)]
+        smooth_f1.append(sum(neighbours) / len(neighbours))
+
+    best = max(range(len(THETAS)), key=lambda i: smooth_f1[i])
+
+    return THETAS[best]

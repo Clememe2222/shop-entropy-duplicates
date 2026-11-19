@@ -121,7 +121,7 @@ def weighted_jaccard(a: Tokens, b: Tokens, weights: TokenScores) -> float:
 def score_pairs(products: list[Product], candidates: set[Pair]) -> PairScores:
 
     codes, tokens = decision_tokens(products)
-    weights = token_weights(products, product_tokens=tokens)
+    weights = token_weights(products, product_tokens=tokens, entropy=False)
 
     pair_scores = {}
     for a, b in candidates:

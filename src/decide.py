@@ -12,69 +12,25 @@ from scipy.optimize import linear_sum_assignment  # Hungarian algorithm
 
 from src.aliases import Match, Pair, PairScores
 
-
 def best_matching(pair_scores: PairScores, shop: dict[int, str]) -> list[Match]:
-    """
-    Finds the optimal one-to-one product matching between different shops.
-    Runs the Hungarian Algorithm on every pair of shops to prevent a single
-    store from claiming the same product twice.
 
-    pair_scores: the score of every candidate pair (scoring.score_pairs)
-    shop:        {product: its shop}
-    """
+    # (product, shop) -> this product already has a partner in that shop
+    taken: set[tuple[int, str]] = set()
 
-    # 1. Group candidates into "Store vs Store" battles (e.g., Amazon vs BestBuy)
-    shop_battles: dict[tuple[str, str], list[Match]] = {}
-    for (prod_a, prod_b), pair_score in pair_scores.items():
-        shop_a = shop[prod_a]
-        shop_b = shop[prod_b]
+    matched_pairs = []
 
-        # Alphabetize shops so (BestBuy, Amazon) and (Amazon, BestBuy) go into the same bucket
-        if shop_a > shop_b:
-            prod_a, prod_b = prod_b, prod_a
-            shop_a, shop_b = shop_b, shop_a
+    # Best pairs first
+    for (a, b), score in sorted(pair_scores.items(), key=lambda item: (-item[1], item[0])):
 
-        shop_battles.setdefault((shop_a, shop_b), []).append((prod_a, prod_b, pair_score))
+        # Skip the pair if one of the two already has a partner in the other's shop
+        if (a, shop[b]) in taken or (b, shop[a]) in taken:
+            continue
 
-    master_winning_list = []
+        taken.add((a, shop[b]))
+        taken.add((b, shop[a]))
+        matched_pairs.append((min(a, b), max(a, b), score))
 
-    # 2. Set up the grid for every pair of stores (for 4 stores: 4 choose 2 = 6 rounds)
-    for list_candidates in shop_battles.values():
-
-        # Gather the unique products to make our grid
-        # We use a set to remove dupes and then sorted to make it a list for consistency
-        shop_a_products = sorted({a for a, b, score in list_candidates})
-        shop_b_products = sorted({b for a, b, score in list_candidates})
-
-        # Map the actual product IDs to matrix row/column numbers (0, 1, 2...)
-        row_map = {prod_id: row_num for row_num, prod_id in enumerate(shop_a_products)}
-        col_map = {prod_id: col_num for col_num, prod_id in enumerate(shop_b_products)}
-
-        # Build the grid out of pure zeros
-        score_grid = np.zeros((len(shop_a_products), len(shop_b_products)))
-
-        # Fill in the cells with the scores from our candidates
-        for prod_a, prod_b, score in list_candidates:
-            score_grid[row_map[prod_a], col_map[prod_b]] = score
-
-        # 3. Run the Hungarian Algorithm to find the perfect 1-to-1 matches
-        winning_rows, winning_cols = linear_sum_assignment(score_grid, maximize=True)
-
-        # 4. Save the winning pairs, tossing out any zeros
-        for row, col in zip(winning_rows, winning_cols):
-            winning_score = float(score_grid[row, col])
-
-            if winning_score > 0:
-                winner_a = shop_a_products[row]
-                winner_b = shop_b_products[col]
-
-                # We put the smaller prod ID first, it is consistent later
-                master_winning_list.append((min(winner_a, winner_b), max(winner_a, winner_b), winning_score))
-
-    # 5. Sort the massive master list from highest score to lowest
-    # (lambda match: match[2] means sort by the 3rd item in the tuple: the score)
-    return sorted(master_winning_list, key=lambda match: match[2], reverse=True)
-
+    return matched_pairs
 
 def final_decision(matched_pairs: list[Match], theta: float,
                    known_pairs: Iterable[Pair] = ()) -> set[Pair]:
