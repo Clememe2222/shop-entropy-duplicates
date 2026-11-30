@@ -1,5 +1,3 @@
-import itertools
-
 from src.aliases import Pair, Product
 from src.scoring import get_stats, surprise, weighted_jaccard
 from src.tokens import decision_tokens, tokenize_text
@@ -17,14 +15,23 @@ def same_shop_duplicates(products: list[Product], min_similarity: float = 0.85) 
     stats = get_stats(products, titles)
     weights = {token: surprise(token, stats) for token in stats["token_freq"].keys()}
 
-    double_listings = set()
-    for a, b in itertools.combinations(range(len(products)), 2):
-        same_shop = products[a]["shop"] == products[b]["shop"]
-        shared_code = model_codes[a] & model_codes[b] 
+    # (shop, model code) -> the listings of that shop with that code
+    groups = {}
+    for i, product in enumerate(products):
+        for code in model_codes[i]:
+            groups.setdefault((product["shop"], code), []).append(i)
 
-        # Sometimes non-code word can be mistaken by codes like "3dready"
-        # The weighted jaccard fixes this by rejecting duplicates in same shop
-        if same_shop and shared_code and weighted_jaccard(titles[a], titles[b], weights) >= min_similarity:
-            double_listings.add((a, b))
+    double_listings = set()
+    for listings in groups.values():
+
+        # every pair inside a group has the same shop and a shared code
+        for x in range(len(listings)):
+            for y in range(x + 1, len(listings)):
+                a, b = listings[x], listings[y]
+
+                # Sometimes non-code word can be mistaken by codes like "3dready"
+                # The weighted jaccard fixes this by rejecting duplicates in same shop
+                if weighted_jaccard(titles[a], titles[b], weights) >= min_similarity:
+                    double_listings.add((a, b))
 
     return double_listings

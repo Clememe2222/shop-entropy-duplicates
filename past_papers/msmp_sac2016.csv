@@ -1,0 +1,56 @@
+paper,source,method,metric,fraction,value,extraction,note
+van Dam et al. 2016 (MSMP),Fig. 2,MSMP,pair_completeness,0.93705,0.98654,vector vertex,Figure 2: Pair completeness versus fraction of com- parisons
+van Dam et al. 2016 (MSMP),Fig. 2,MSMP,pair_completeness,0.93611,0.98548,vector vertex,Figure 2: Pair completeness versus fraction of com- parisons
+van Dam et al. 2016 (MSMP),Fig. 2,MSMP,pair_completeness,0.93175,0.98517,vector vertex,Figure 2: Pair completeness versus fraction of com- parisons
+van Dam et al. 2016 (MSMP),Fig. 2,MSMP,pair_completeness,0.92974,0.98427,vector vertex,Figure 2: Pair completeness versus fraction of com- parisons
+van Dam et al. 2016 (MSMP),Fig. 2,MSMP,pair_completeness,0.75944,0.95764,vector vertex,Figure 2: Pair completeness versus fraction of com- parisons
+van Dam et al. 2016 (MSMP),Fig. 2,MSMP,pair_completeness,0.74377,0.95507,vector vertex,Figure 2: Pair completeness versus fraction of com- parisons
+van Dam et al. 2016 (MSMP),Fig. 2,MSMP,pair_completeness,0.45031,0.91574,vector vertex,Figure 2: Pair completeness versus fraction of com- parisons
+van Dam et al. 2016 (MSMP),Fig. 2,MSMP,pair_completeness,0.40823,0.90651,vector vertex,Figure 2: Pair completeness versus fraction of com- parisons
+van Dam et al. 2016 (MSMP),Fig. 2,MSMP,pair_completeness,0.18242,0.80062,vector vertex,Figure 2: Pair completeness versus fraction of com- parisons
+van Dam et al. 2016 (MSMP),Fig. 2,MSMP,pair_completeness,0.15909,0.78625,vector vertex,Figure 2: Pair completeness versus fraction of com- parisons
+van Dam et al. 2016 (MSMP),Fig. 2,MSMP,pair_completeness,0.06575,0.65539,vector vertex,Figure 2: Pair completeness versus fraction of com- parisons
+van Dam et al. 2016 (MSMP),Fig. 2,MSMP,pair_completeness,0.02568,0.53316,vector vertex,Figure 2: Pair completeness versus fraction of com- parisons
+van Dam et al. 2016 (MSMP),Fig. 2,MSMP,pair_completeness,0.01177,0.44013,vector vertex,Figure 2: Pair completeness versus fraction of com- parisons
+van Dam et al. 2016 (MSMP),Fig. 2,MSMP,pair_completeness,0.00623,0.36585,vector vertex,Figure 2: Pair completeness versus fraction of com- parisons
+van Dam et al. 2016 (MSMP),Fig. 2,MSMP,pair_completeness,0.00258,0.26087,vector vertex,Figure 2: Pair completeness versus fraction of com- parisons
+van Dam et al. 2016 (MSMP),Fig. 2,MSMP,pair_completeness,0.00116,0.18296,vector vertex,Figure 2: Pair completeness versus fraction of com- parisons
+van Dam et al. 2016 (MSMP),Fig. 2,MSMP,pair_completeness,0.00034,0.1049,vector vertex,Figure 2: Pair completeness versus fraction of com- parisons
+van Dam et al. 2016 (MSMP),Fig. 2,MSMP,pair_completeness,0.0001,0.06436,vector vertex,Figure 2: Pair completeness versus fraction of com- parisons
+van Dam et al. 2016 (MSMP),Fig. 2,MSMP,pair_completeness,0.0,0.0568,vector vertex,Figure 2: Pair completeness versus fraction of com- parisons
+van Dam et al. 2016 (MSMP),Fig. 3,MSMP,pair_quality,0.25002,0.00555,vector vertex,Figure 3: Fraction of lost duplicates versus fraction of comparisons
+van Dam et al. 2016 (MSMP),Fig. 3,MSMP,pair_quality,0.18243,0.00653,vector vertex,Figure 3: Fraction of lost duplicates versus fraction of comparisons
+van Dam et al. 2016 (MSMP),Fig. 3,MSMP,pair_quality,0.15916,0.00717,vector vertex,Figure 3: Fraction of lost duplicates versus fraction of comparisons
+van Dam et al. 2016 (MSMP),Fig. 3,MSMP,pair_quality,0.06576,0.01485,vector vertex,Figure 3: Fraction of lost duplicates versus fraction of comparisons
+van Dam et al. 2016 (MSMP),Fig. 3,MSMP,pair_quality,0.02569,0.03119,vector vertex,Figure 3: Fraction of lost duplicates versus fraction of comparisons
+van Dam et al. 2016 (MSMP),Fig. 3,MSMP,pair_quality,0.01181,0.05429,vector vertex,Figure 3: Fraction of lost duplicates versus fraction of comparisons
+van Dam et al. 2016 (MSMP),Fig. 3,MSMP,pair_quality,0.00624,0.08474,vector vertex,Figure 3: Fraction of lost duplicates versus fraction of comparisons
+van Dam et al. 2016 (MSMP),Fig. 3,MSMP,pair_quality,0.00262,0.14252,vector vertex,Figure 3: Fraction of lost duplicates versus fraction of comparisons
+van Dam et al. 2016 (MSMP),Fig. 3,MSMP,pair_quality,0.00117,0.22213,vector vertex,Figure 3: Fraction of lost duplicates versus fraction of comparisons
+van Dam et al. 2016 (MSMP),Fig. 3,MSMP,pair_quality,0.00106,0.25,vector vertex,Figure 3: Fraction of lost duplicates versus fraction of comparisons
+van Dam et al. 2016 (MSMP),Fig. 4,MSMP,f1,0.93708,0.52141,vector vertex,Figure 4: F1-measure of MSMP compared to the benchmark for diﬀerent fractions of comparisons
+van Dam et al. 2016 (MSMP),Fig. 4,MSMP,f1,0.93507,0.52133,vector vertex,Figure 4: F1-measure of MSMP compared to the benchmark for diﬀerent fractions of comparisons
+van Dam et al. 2016 (MSMP),Fig. 4,MSMP,f1,0.93319,0.52095,vector vertex,Figure 4: F1-measure of MSMP compared to the benchmark for diﬀerent fractions of comparisons
+van Dam et al. 2016 (MSMP),Fig. 4,MSMP,f1,0.9313,0.52073,vector vertex,Figure 4: F1-measure of MSMP compared to the benchmark for diﬀerent fractions of comparisons
+van Dam et al. 2016 (MSMP),Fig. 4,MSMP,f1,0.7676,0.50976,vector vertex,Figure 4: F1-measure of MSMP compared to the benchmark for diﬀerent fractions of comparisons
+van Dam et al. 2016 (MSMP),Fig. 4,MSMP,f1,0.7458,0.50726,vector vertex,Figure 4: F1-measure of MSMP compared to the benchmark for diﬀerent fractions of comparisons
+van Dam et al. 2016 (MSMP),Fig. 4,MSMP,f1,0.45517,0.49471,vector vertex,Figure 4: F1-measure of MSMP compared to the benchmark for diﬀerent fractions of comparisons
+van Dam et al. 2016 (MSMP),Fig. 4,MSMP,f1,0.42335,0.49562,vector vertex,Figure 4: F1-measure of MSMP compared to the benchmark for diﬀerent fractions of comparisons
+van Dam et al. 2016 (MSMP),Fig. 4,MSMP,f1,0.19565,0.48525,vector vertex,Figure 4: F1-measure of MSMP compared to the benchmark for diﬀerent fractions of comparisons
+van Dam et al. 2016 (MSMP),Fig. 4,MSMP,f1,0.1689,0.48412,vector vertex,Figure 4: F1-measure of MSMP compared to the benchmark for diﬀerent fractions of comparisons
+van Dam et al. 2016 (MSMP),Fig. 4,MSMP,f1,0.06035,0.47671,vector vertex,Figure 4: F1-measure of MSMP compared to the benchmark for diﬀerent fractions of comparisons
+van Dam et al. 2016 (MSMP),Fig. 4,MSMP,f1,0.02653,0.46695,vector vertex,Figure 4: F1-measure of MSMP compared to the benchmark for diﬀerent fractions of comparisons
+van Dam et al. 2016 (MSMP),Fig. 4,MSMP,f1,0.01309,0.4488,vector vertex,Figure 4: F1-measure of MSMP compared to the benchmark for diﬀerent fractions of comparisons
+van Dam et al. 2016 (MSMP),Fig. 4,MSMP,f1,0.00708,0.42172,vector vertex,Figure 4: F1-measure of MSMP compared to the benchmark for diﬀerent fractions of comparisons
+van Dam et al. 2016 (MSMP),Fig. 4,MSMP,f1,0.00319,0.37013,vector vertex,Figure 4: F1-measure of MSMP compared to the benchmark for diﬀerent fractions of comparisons
+van Dam et al. 2016 (MSMP),Fig. 4,MSMP,f1,0.00142,0.3134,vector vertex,Figure 4: F1-measure of MSMP compared to the benchmark for diﬀerent fractions of comparisons
+van Dam et al. 2016 (MSMP),Fig. 4,MSMP,f1,0.00048,0.22219,vector vertex,Figure 4: F1-measure of MSMP compared to the benchmark for diﬀerent fractions of comparisons
+van Dam et al. 2016 (MSMP),Fig. 4,MSMP,f1,0.00013,0.13732,vector vertex,Figure 4: F1-measure of MSMP compared to the benchmark for diﬀerent fractions of comparisons
+van Dam et al. 2016 (MSMP),Fig. 4,MSMP,f1,1e-05,0.08763,vector vertex,Figure 4: F1-measure of MSMP compared to the benchmark for diﬀerent fractions of comparisons
+van Dam et al. 2016 (MSMP),Fig. 4,MSM,f1,1.0,0.5248,vector line,benchmark line (all pairs compared)
+van Dam et al. 2016 (MSMP),text,MSMP,pair_completeness,0.03,0.533,text,"'more than 97% reduction', i.e. at most this fraction"
+van Dam et al. 2016 (MSMP),text,MSMP,pair_completeness,0.183,0.8,text,Performing 18.3% of the pairwise comparisons gives a recall of 0.800
+van Dam et al. 2016 (MSMP),text,MSMP,pair_completeness,0.744,0.955,text,"when 74.4% of the comparisons are per- formed, little information is lost about the duplicates, since a pair completenes"
+van Dam et al. 2016 (MSMP),text,MSMP,f1,0.05,0.477,text,with 5% of the comparisons we achieved an F1-measure of 0.477
+van Dam et al. 2016 (MSMP),text,MSMP,pair_completeness,0.001,0.44,text,pair completeness for 0.1% of the comparisons is 0.44 (Fig. 2 puts 0.44 at 1.2%: likely a typo)
+van Dam et al. 2016 (MSMP),text,MSM,f1,1.0,0.525,text,"MSM benchmark, 100 bootstraps"

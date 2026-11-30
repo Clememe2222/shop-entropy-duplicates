@@ -1,6 +1,6 @@
 """Step 1: from text to tokens.
 
-    TITLE TOKENS          tokenize_text / tokenize_product(s)   used by the token scores and LSH
+    TITLE TOKENS          tokenize_text / tokenize_products     used by the token scores and LSH
     KERNEL TOKENS         kernel_tokens                         the best tokens of a listing, hashed by MinHash
     DECISION TOKENS       decision_tokens                       model codes + other tokens, used to score pairs
 """
@@ -67,8 +67,13 @@ def normalise(text: str) -> str:
 # TITLE TOKENS
 ########################################################################
 
+# a code has at least this many characters, and so does each of its prefixes
+# (a setting rather than an argument, because every tokenizer uses it)
+CODE_LENGTH = 6
+
+
 # We check if a word is the special code word
-def is_code(word: str, min_code_size: int = 6) -> bool:
+def is_code(word: str) -> bool:
 
     # protect against stuff like 54.6inch
     units = "|".join(UNITS)
@@ -78,13 +83,11 @@ def is_code(word: str, min_code_size: int = 6) -> bool:
     has_letter = re.search(r"[a-zA-Z]", word) is not None
     has_digit = re.search(r"\d", word) is not None
 
-    return len(word) >= min_code_size and has_letter and has_digit
+    return len(word) >= CODE_LENGTH and has_letter and has_digit
 
 
 # tokenize the text, this is done very much not optimally, a lot of space to improve speed
 def tokenize_text(text: str, prefixes: bool = True) -> Tokens:
-
-    min_prefix_size = 6
 
     text = normalise(text)
 
@@ -110,26 +113,15 @@ def tokenize_text(text: str, prefixes: bool = True) -> Tokens:
     if prefixes:
         for word in words:
             if is_code(word):
-                for i in range(min_prefix_size, len(word)):
+                for i in range(CODE_LENGTH, len(word)):
                     tokens.add(word[:i])
 
     return tokens
 
 
-def tokenize_product(product: Product, featuresMap: bool = False) -> Tokens:
+def tokenize_products(products: list[Product]) -> list[Tokens]:
 
-    tokens = tokenize_text(product["title"])
-
-    if featuresMap:
-        for value in product["featuresMap"].values():
-            tokens |= tokenize_text(str(value))
-
-    return tokens
-
-
-def tokenize_products(products: list[Product], featuresMap: bool = False) -> list[Tokens]:
-
-    return [tokenize_product(product, featuresMap) for product in products]
+    return [tokenize_text(product["title"]) for product in products]
 
 
 def get_all_tokens(tokenized_products: list[Tokens]) -> Tokens:
@@ -142,17 +134,8 @@ def get_all_tokens(tokenized_products: list[Tokens]) -> Tokens:
 ########################################################################
 
 # the tokens of a listing with a score above the cutoff;
-# if that leaves fewer than min_kernel_len, the best-scoring ones are added
-def kernel_tokens(tokens: Tokens, scores: TokenScores,
-                  score_cutoff: float = 3.0, min_kernel_len: int = 2) -> Tokens:
-
-    kernel = {t for t in tokens if scores[t] > score_cutoff}
-
-    if len(kernel) < min_kernel_len:
-        ranked = sorted((t for t in tokens if scores[t] != 0), key=lambda t: -scores[t])
-        kernel |= set(ranked[:min_kernel_len])
-
-    return kernel
+def kernel_tokens(tokens: Tokens, scores: TokenScores, score_cutoff: float = 3.0) -> Tokens:
+    return {t for t in tokens if scores[t] > score_cutoff}
 
 
 ########################################################################
@@ -195,41 +178,19 @@ def featuresMap_numbers(value: object) -> Tokens:
 
 
 # for every product: (its model codes, its other tokens)
-def decision_tokens(products: list[Product], take_dash = True) -> tuple[list[Tokens], list[Tokens]]:
+def decision_tokens(products: list[Product]) -> tuple[list[Tokens], list[Tokens]]:
 
     # 1. Tokenize all product titles (no prefixes)
     title_tokens = [tokenize_text(product["title"], prefixes=False) for product in products]
 
-    # 2. Count the total number of shops
-    unique_shops = {product["shop"] for product in products}
-    total_shop_count = len(unique_shops)
+    # 2. The model codes
+    model_codes = [{token for token in tokens if is_code(token)} for tokens in title_tokens]
 
-    # 3. Find all tokens that *look* like codes (length >= 4)
-    # (for example 1080p is not a code, but it looks like one)
-    code_like_tokens = [
-        {token for token in tokens if is_code(token, min_code_size=4)}
-        for tokens in title_tokens
-    ]
-
-    # 4. Count in how many products each code-like token appears
-    code_frequencies: dict[str, int] = {}
-    for tokens in code_like_tokens:
-        for token in tokens:
-            code_frequencies[token] = code_frequencies.get(token, 0) + 1
-
-    # 5. Keep only the real model codes.
-    # Logic: a real model code shouldn't appear in more products than there are
-    # shops (each shop lists a product about once). A code-like token that appears
-    # in hundreds of products across 4 shops (like '1080p') is a generic spec token.
-    model_codes = []
-    for tokens in code_like_tokens:
-        model_codes.append({token for token in tokens if code_frequencies[token] <= total_shop_count})
-
-    # 6. Build the other tokens of each product
+    # 3. Build the other tokens of each product
     other_tokens = []
     for product, tokens, codes in zip(products, title_tokens, model_codes):
 
-        # All title tokens except the model codes (rejected code-like tokens such as 1080p stay)
+        # All title tokens except the model codes
         product_tokens = tokens - codes
 
         # Add the standalone numbers from the product's featuresMap
@@ -238,17 +199,15 @@ def decision_tokens(products: list[Product], take_dash = True) -> tuple[list[Tok
 
         other_tokens.append(product_tokens)
 
-    if take_dash:
-        # 7. The model codes exactly as the shop wrote them: LC-70LE847U and LC70LE847U
-        # become different codes (so do E241i-A1 and E241I-A1)
-        written_codes = []
-        for product, codes in zip(products, model_codes):
-            written = set()
-            for word in product["title"].split():
-                word = word.strip("()[]{},.;:!?\"'")
-                if re.sub(r"[-/]", "", word.lower()) in codes:
-                    written.add(word)
-            written_codes.append(written)
-        model_codes = written_codes
+    # 4. The model codes exactly as the shop wrote them: LC-70LE847U and LC70LE847U
+    # become different codes (so do E241i-A1 and E241I-A1)
+    written_codes = []
+    for product, codes in zip(products, model_codes):
+        written = set()
+        for word in product["title"].split():
+            word = word.strip("()[]{},.;:!?\"'")
+            if re.sub(r"[-/]", "", word.lower()) in codes:
+                written.add(word)
+        written_codes.append(written)
 
-    return model_codes, other_tokens
+    return written_codes, other_tokens

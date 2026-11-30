@@ -4,8 +4,7 @@ from src.aliases import Pair, Signature
 
 # prod_signatures: {product: its signature}
 # band_size has to be a divisor of the signature length (240)
-def LSH(prod_signatures: dict[int, Signature], band_size: int = 100) -> set[Pair]:
-
+def LSH(prod_signatures: dict[int, Signature], band_size: int = 100, shops: dict[int, str] | None = None) -> set[Pair]:
     signature_length = len(next(iter(prod_signatures.values())))
 
     buckets = {}
@@ -39,6 +38,9 @@ def LSH(prod_signatures: dict[int, Signature], band_size: int = 100) -> set[Pair
                 # m choose 2
                 for i in range(0, len(prods)):
                     for j in range(i + 1, len(prods)):
+                        # dont add two dupes from the same shop
+                        if shops is not None and shops[prods[i]] == shops[prods[j]]:
+                            continue
                         candidates.add((prods[i], prods[j]))
 
     return candidates

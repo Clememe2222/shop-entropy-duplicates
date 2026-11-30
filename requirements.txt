@@ -1,2 +1,3 @@
-numpy>=1.24
-scipy>=1.9
+matplotlib>=3.7      # experiments: LSH-curve plots
+pymupdf>=1.24        # past_papers: reading the PDFs
+pillow>=10.0         # past_papers: tracing raster figures

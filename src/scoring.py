@@ -73,35 +73,27 @@ def entropy(t: str, stats: Stats) -> float:
 # SCORE
 ########################################################################
 
-def score(t: str, stats: Stats) -> float:
+def score(t: str, stats: Stats, shop_entropy: bool = True) -> float:
 
+    if not shop_entropy:
+        return surprise(t, stats)
     return surprise(t, stats) * min(entropy(t, stats), 1)
 
 
-def scores(tokens: Tokens, stats: Stats) -> TokenScores:
+def scores(tokens: Tokens, stats: Stats, shop_entropy: bool = True) -> TokenScores:
 
-    return {t: score(t, stats) for t in tokens}
+    return {t: score(t, stats, shop_entropy) for t in tokens}
 
 
 ########################################################################
 # PAIR SCORE
 ########################################################################
 
-# weight of every token for the dupe find part:
-# the score (surprise x entropy), or the surprise alone if entropy is False
-def token_weights(products: list[Product], product_tokens: Optional[list[Tokens]] = None,
-                  entropy: bool = True) -> TokenScores:
+# weight of every token for the dupe find part: its surprise
+def token_weights(products: list[Product], product_tokens: Optional[list[Tokens]] = None) -> TokenScores:
 
     stats = get_stats(products, product_tokens)
-
-    weights = {}
-    for t in stats["token_freq"]:
-        if not entropy:
-            weights[t] = surprise(t, stats)
-        else:
-            weights[t] = score(t, stats)
-
-    return weights
+    return {t: surprise(t, stats) for t in stats["token_freq"]}
 
 
 # weight of the shared words / weight of all the words
@@ -118,10 +110,16 @@ def weighted_jaccard(a: Tokens, b: Tokens, weights: TokenScores) -> float:
 #   same shop, or both have model codes but none shared   -> skipped (never a duplicate)
 #   they share a model code                               -> 1 + jaccard  (always beats a pair without one)
 #   otherwise just the jaccard weight                     -> jaccard (between 0 and 1)
-def score_pairs(products: list[Product], candidates: set[Pair]) -> PairScores:
+def score_pairs(products: list[Product], candidates: set[Pair], code_rule: bool = True) -> PairScores:
 
     codes, tokens = decision_tokens(products)
-    weights = token_weights(products, product_tokens=tokens, entropy=False)
+
+    # switched off: the codes become ordinary tokens (lower case, without - and /)
+    if not code_rule:
+        tokens = [t | {c.lower().replace("-", "").replace("/", "") for c in cs} for t, cs in zip(tokens, codes)]
+        codes = [set() for _ in codes]
+
+    weights = token_weights(products, product_tokens=tokens)
 
     pair_scores = {}
     for a, b in candidates:

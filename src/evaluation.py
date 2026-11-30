@@ -84,8 +84,7 @@ def blocking_quality(candidates: set[Pair], truth: set[Pair],
     return pair_quality, pair_completeness, f1_star, fraction
 
 
-# One bootstrap: draw as many products as there are, with replacement.
-# The distinct products drawn (about 63%) are the training set, the others the test set.
+# One bootstrap: draw as many products as there are, w replacement
 def bootstrap_split(products: list[Product],
                     rng: random.Random) -> tuple[list[Product], list[Product]]:
 

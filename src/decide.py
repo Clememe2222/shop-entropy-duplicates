@@ -7,9 +7,6 @@
 import itertools
 from collections.abc import Iterable
 
-import numpy as np
-from scipy.optimize import linear_sum_assignment  # Hungarian algorithm
-
 from src.aliases import Match, Pair, PairScores
 
 def best_matching(pair_scores: PairScores, shop: dict[int, str]) -> list[Match]:

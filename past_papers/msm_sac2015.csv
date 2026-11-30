@@ -1,0 +1,28 @@
+paper,source,method,metric,value,sd
+van Bezu et al. 2015 (MSM),Sect. 4,data set,products,1629,
+van Bezu et al. 2015 (MSM),Sect. 4,data set,unique products,1262,
+van Bezu et al. 2015 (MSM),Sect. 4,data set,duplicate pairs,409,
+van Bezu et al. 2015 (MSM),Sect. 4,data set,bootstraps,50,
+van Bezu et al. 2015 (MSM),Table 4,TF-IDF,f1,0.335,
+van Bezu et al. 2015 (MSM),Table 4,TF-IDF,precision,0.337,
+van Bezu et al. 2015 (MSM),Table 4,TF-IDF,recall,0.334,
+van Bezu et al. 2015 (MSM),Table 4,TMWM,f1,0.298,
+van Bezu et al. 2015 (MSM),Table 4,TMWM,precision,0.349,
+van Bezu et al. 2015 (MSM),Table 4,TMWM,recall,0.309,
+van Bezu et al. 2015 (MSM),Table 4,HSM,f1,0.287,
+van Bezu et al. 2015 (MSM),Table 4,HSM,precision,0.237,
+van Bezu et al. 2015 (MSM),Table 4,HSM,recall,0.381,
+van Bezu et al. 2015 (MSM),Table 4,MSM,f1,0.475,
+van Bezu et al. 2015 (MSM),Table 4,MSM,precision,0.445,
+van Bezu et al. 2015 (MSM),Table 4,MSM,recall,0.512,
+van Bezu et al. 2015 (MSM),Table 1,TMWM,parameter α,0.622,0.084
+van Bezu et al. 2015 (MSM),Table 1,TMWM,parameter ε,0.356,0.081
+van Bezu et al. 2015 (MSM),Table 2,HSM,parameter α,0.612,0.033
+van Bezu et al. 2015 (MSM),Table 2,HSM,parameter β,0.24,0.049
+van Bezu et al. 2015 (MSM),Table 2,HSM,parameter γ,0.776,0.056
+van Bezu et al. 2015 (MSM),Table 2,HSM,parameter ε,0.824,0.102
+van Bezu et al. 2015 (MSM),Table 3,MSM,parameter α,0.602,0.014
+van Bezu et al. 2015 (MSM),Table 3,MSM,parameter β,0.0,0.0
+van Bezu et al. 2015 (MSM),Table 3,MSM,parameter γ,0.756,0.101
+van Bezu et al. 2015 (MSM),Table 3,MSM,parameter ε,0.522,0.082
+van Bezu et al. 2015 (MSM),Table 3,MSM,parameter µ,0.65,0.168

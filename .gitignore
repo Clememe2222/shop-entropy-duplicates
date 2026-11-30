@@ -9,3 +9,6 @@ data/*
 !data/.gitkeep
 results/*
 !results/.gitkeep
+
+# published papers: copyrighted, kept local (extraction scripts and CSVs stay public)
+past_papers/*.pdf
